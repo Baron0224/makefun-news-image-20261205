@@ -27,7 +27,7 @@ run, as the bounty requires.
 
 ## Files
 
-- `entry.png` — the finished image (1024×1024, under 1 MiB).
+- `entry.png` — the finished image (1536×1024, under 1 MiB).
 - `main.py` — entry program, stdlib only.
 - `build_image.py` — draws `entry.png` with PIL.
 - `transcript.md` — honest session log of how this entry was built.
