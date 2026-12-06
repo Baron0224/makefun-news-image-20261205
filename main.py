@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Entry program for the make.fun news-image bounty (Dec 5, 2026).
+"""Saturday, December 5, 2026 — world news in one image.
 
-Copies the pre-built summary image (entry.png, drawn by build_image.py)
-to /output/entry.png and to /output/news-image-20261205.png (the filename
-the bounty brief names). Standard library only, so it runs in the offline
-sandbox, and the copies are byte-identical on every run.
+The entrypoint for the make.fun bounty: it takes the summary image
+drawn next to this file and writes it to the two output paths the
+bounty names. Standard library only, so it runs in the offline
+sandbox, and the bytes it writes are identical on every run.
 """
-import os
-import shutil
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "entry.png")
+IMAGE = Path(__file__).resolve().parent / "entry.png"
+PAYLOAD = IMAGE.read_bytes()
 
-os.makedirs("/output", exist_ok=True)
-shutil.copyfile(SRC, "/output/entry.png")
-shutil.copyfile(SRC, "/output/news-image-20261205.png")
+for name in ("entry.png", "news-image-20261205.png"):
+    out = Path("/output") / name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(PAYLOAD)
