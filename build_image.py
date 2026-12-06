@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
-"""Build the Dec 5, 2026 world-news summary image (1536x1024 PNG).
-Drawn with PIL only; all text is set in code so nothing is garbled.
+"""Rebuild the Dec 5, 2026 world-news summary image at 1024x1024 PNG.
+
+CORRECTION (Dec 6, 2026): the submitted Dec 5 entry.png was 1536x1024,
+but the bounty's sealed rules cap the image at "at most 1024 by 1024
+pixels" — the gate gives such an entry Valid 0 ("takes no prize"), and
+the leaderboard shows the Dec 5 entry as "Fails the tests". This script
+redraws the SAME six verified Dec 5 stories at 1024x1024 so the entry
+can be resubmitted before its Dec 7 08:00 deadline. Drawn with PIL
+only; all text is set in code so nothing is garbled.
 Stories first reported on Dec 5, 2026, verified from Dec 5 reporting
 (Xinhua Daily World Briefing Dec 5, Jagran Josh Dec 5 headlines,
 SimpleLife Dec 5 daily news) citing OECD, WEF, CENTCOM, CDC and RBI.
 """
 from PIL import Image, ImageDraw, ImageFont
 
-W, H = 1536, 1024
+W, H = 1024, 1024
 BG = (247, 245, 240)      # paper
 NAVY = (15, 27, 45)       # header band
 INK = (20, 20, 20)
@@ -69,46 +76,39 @@ img = Image.new("RGB", (W, H), BG)
 d = ImageDraw.Draw(img)
 
 # Header band
-d.rectangle([0, 0, W, 140], fill=NAVY)
-d.text((36, 18), "THE WORLD IN ONE PICTURE",
-       font=font(FONT_B, 28), fill=(255, 255, 255))
-d.text((36, 52), "Saturday, December 5, 2026",
-       font=font(FONT_B, 42), fill=(255, 210, 90))
-d.text((36, 106), "Six stories that defined the day  •  World news",
-       font=font(FONT_R, 20), fill=(200, 205, 215))
+d.rectangle([0, 0, W, 122], fill=NAVY)
+d.text((28, 12), "THE WORLD IN ONE PICTURE",
+       font=font(FONT_B, 24), fill=(255, 255, 255))
+d.text((28, 42), "Saturday, December 5, 2026",
+       font=font(FONT_B, 36), fill=(255, 210, 90))
+d.text((28, 92), "Six stories that defined the day  \u2022  Xinhua \u2022 OECD \u2022 WEF \u2022 CDC",
+       font=font(FONT_R, 16), fill=(200, 205, 215))
 
-# Story cards: 3 cols x 2 rows
-M, GAP = 28, 20
-CW = (W - 2 * M - 2 * GAP) // 3
-CH = 360
-TOP = 158
+# Story cards: 2 cols x 3 rows
+MARGIN = 28
+GAP_X = 20
+GAP_Y = 18
+TOP = 140
+CARD_W = (W - 2 * MARGIN - GAP_X) // 2
+CARD_H = (H - TOP - 24 - 2 * GAP_Y) // 3
+
 for i, (tag, color, head, body) in enumerate(STORIES):
-    col, row = i % 3, i // 3
-    x0 = M + col * (CW + GAP)
-    y0 = TOP + row * (CH + GAP)
-    d.rounded_rectangle([x0, y0, x0 + CW, y0 + CH], radius=14, fill=CARD,
-                        outline=(220, 220, 220), width=2)
-    d.rounded_rectangle([x0, y0, x0 + CW, y0 + 48], radius=14, fill=color)
-    d.rectangle([x0, y0 + 34, x0 + CW, y0 + 48], fill=color)
-    d.text((x0 + 16, y0 + 11), tag, font=font(FONT_B, 21),
-           fill=(255, 255, 255))
-    tx, tw = x0 + 16, CW - 32
-    hl = wrap(d, head, font(FONT_B, 29), tw)
-    y = y0 + 62
-    for ln in hl[:2]:
-        d.text((tx, y), ln, font=font(FONT_B, 29), fill=INK)
-        y += 36
-    bl = wrap(d, body, font(FONT_R, 22), tw)
-    for ln in bl[:5]:
-        d.text((tx, y), ln, font=font(FONT_R, 22), fill=(60, 60, 60))
-        y += 28
+    col = i % 2
+    row = i // 2
+    x = MARGIN + col * (CARD_W + GAP_X)
+    y = TOP + row * (CARD_H + GAP_Y)
+    d.rounded_rectangle([x, y, x + CARD_W, y + CARD_H], radius=10, fill=CARD)
+    d.text((x + 18, y + 14), tag, font=font(FONT_B, 19), fill=color)
+    head_lines = wrap(d, head, font(FONT_B, 24), CARD_W - 36)
+    hy = y + 42
+    for ln in head_lines[:2]:
+        d.text((x + 18, hy), ln, font=font(FONT_B, 24), fill=INK)
+        hy += 29
+    body_lines = wrap(d, body, font(FONT_R, 18), CARD_W - 36)
+    by = hy + 6
+    for ln in body_lines[:5]:
+        d.text((x + 18, by), ln, font=font(FONT_R, 18), fill=(40, 40, 40))
+        by += 26
 
-# Footer
-fy = TOP + 2 * CH + GAP + 6
-d.text((M, fy), "Sources: Xinhua, OECD, WEF, CENTCOM, CDC, Reserve Bank of India — as reported on Dec 5, 2026.",
-       font=font(FONT_R, 17), fill=GREY)
-d.text((M, fy + 24), "Summary image of world news for Saturday, December 5, 2026.",
-       font=font(FONT_R, 17), fill=GREY)
-
-img.save("/home/hatch/workspace/goals/make-fun-bounty-trial/hidden_files/dec5/entry.png")
-print("saved")
+img.save("entry.png", optimize=True)
+print("saved entry.png", img.size)

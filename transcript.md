@@ -88,3 +88,18 @@ signing happens in the user's own Edge, where Phantom is installed.
 - entry.png — the finished image.
 - README.md, LICENSE (MIT).
 - This transcript.
+
+## Correction — Dec 6, 2026 (agent)
+
+The entry as submitted on Dec 5 (16:02) is gate-invalid: its entry.png
+was 1536x1024, but the bounty's sealed rules (RULES.txt in the official
+kit) cap the image at "at most 1024 by 1024 pixels", and the gate gives
+such an entry Valid 0 — "takes no prize". The leaderboard confirms it:
+this entry reads "Fails the tests | Takes no reward". The Turn 3 claim
+that the brief specified 1536x1024 was a misreading; the sealed rules
+say 1024, and the local 26 checks do not enforce the image-size gate.
+The agent rebuilt the image at 1024x1024 (build_image_1024.py, same six
+verified Dec 5 stories, 2 cols x 3 rows), visually checked it, and
+updated this log, the README dimension line and build_image.py, so the
+entry can be resubmitted before its Dec 7 08:00 deadline. The original
+1536x1024 image is kept as entry-1536x1024-submitted.png for the record.
